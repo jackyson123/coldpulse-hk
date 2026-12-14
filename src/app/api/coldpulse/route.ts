@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { REVALIDATE_SECONDS, cachedSnapshot, fallbackSnapshot, fetchSnapshot } from "@/lib/feed";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function GET() {
   try {
