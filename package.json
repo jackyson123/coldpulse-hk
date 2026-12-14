@@ -1,0 +1,38 @@
+{
+  "name": "coldpulse-hk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ColdPulse HK — Hong Kong cold-front countdown, 9-day temperature plunge radar, district wind-chill and layering guide, powered by the official Hong Kong Observatory open data API.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "lucide-react": "0.469.0",
+    "next": "15.5.29",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.12.0",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.1",
+    "autoprefixer": "10.4.20",
+    "eslint": "9.39.1",
+    "eslint-config-next": "15.5.29",
+    "postcss": "8.5.34",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": { "node": ">=20.19.0" },
+  "keywords": ["hong-kong", "weather", "cold-front", "hong-kong-observatory", "temperature", "wind-chill", "nextjs"]
+}
