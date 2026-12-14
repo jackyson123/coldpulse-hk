@@ -10,6 +10,7 @@ export async function GET() {
       headers: {
         "cache-control": `public, s-maxage=${REVALIDATE_SECONDS}, stale-while-revalidate=1800`,
         "x-coldpulse-source": snapshot.source,
+        "x-coldpulse-region": process.env.VERCEL_REGION ?? "local",
       },
     });
   } catch (error) {
