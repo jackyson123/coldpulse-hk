@@ -443,8 +443,9 @@ export function buildSnapshot(
   options: { now?: Date; source?: "live" | "cached"; staleSince?: string | null } = {},
 ): Snapshot {
   const now = options.now ?? new Date();
-  const nowHk = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Hong_Kong" }));
-  const todayIso = `${nowHk.getFullYear()}-${String(nowHk.getMonth() + 1).padStart(2, "0")}-${String(nowHk.getDate()).padStart(2, "0")}`;
+  // Fixed +08:00 offset (Hong Kong has no daylight saving), independent of the host timezone.
+  const nowHk = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+  const todayIso = `${nowHk.getUTCFullYear()}-${String(nowHk.getUTCMonth() + 1).padStart(2, "0")}-${String(nowHk.getUTCDate()).padStart(2, "0")}`;
 
   const days = parseForecastDays(fnd, todayIso);
   const stations = parseStations(rhr);

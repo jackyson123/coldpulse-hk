@@ -20,6 +20,7 @@ import {
   type RawRhr,
 } from "@/lib/coldpulse";
 import { bandPath, pointsFor, smoothPath, ticks, xAt, yAt } from "@/lib/chart";
+import { hkDate, hkDateTime, hkTime } from "@/lib/client";
 
 const rawFnd = fnd as unknown as RawFnd;
 const rawRhr = rhr as unknown as RawRhr;
@@ -170,6 +171,24 @@ describe("snapshot assembly", () => {
     expect(iconKey(65, "有雷暴。")).toBe("storm");
     expect(iconKey(60, "氣溫顯著下降，有雨。")).toBe("rain");
     expect(iconKey(93, "酷熱。")).toBe("hot");
+  });
+});
+
+describe("Hong Kong date formatting", () => {
+  it("formats fixed +08:00 times without Intl", () => {
+    expect(hkTime("2026-12-14T09:02:00+08:00")).toBe("09:02");
+    expect(hkDate("2026-12-14T09:02:00+08:00")).toBe("12/14");
+    expect(hkDateTime("2026-12-14T07:50:00+08:00")).toBe("12月14日 07:50");
+  });
+
+  it("converts UTC instants into Hong Kong wall time", () => {
+    expect(hkTime("2026-12-13T17:02:00Z")).toBe("01:02");
+    expect(hkDate("2026-12-13T17:02:00Z")).toBe("12/14");
+  });
+
+  it("degrades gracefully", () => {
+    expect(hkTime("")).toBe("—");
+    expect(hkTime("not a date")).toBe("—");
   });
 });
 

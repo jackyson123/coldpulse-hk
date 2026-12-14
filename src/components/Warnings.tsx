@@ -1,4 +1,5 @@
 import { AlertTriangle, BellRing, CloudSun, Info, ShieldCheck } from "lucide-react";
+import { hkDateTime } from "@/lib/client";
 import type { Snapshot } from "@/lib/types";
 
 const WARNING_HINTS: Record<string, string> = {
@@ -60,7 +61,7 @@ export function Warnings({ snapshot }: { snapshot: Snapshot }) {
 
         <p style={{ margin: 0, fontSize: 11.5, color: "var(--muted)", display: "flex", gap: 6, alignItems: "center" }}>
           <Info size={12} aria-hidden />
-          資料來源：香港天文台開放數據（9 日預報 {snapshot.updatedAt ? new Date(snapshot.updatedAt).toLocaleString("zh-HK", { timeZone: "Asia/Hong_Kong", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"} 更新）
+          資料來源：香港天文台開放數據（9 日預報 {hkDateTime(snapshot.updatedAt)} 更新）
         </p>
       </div>
     </section>

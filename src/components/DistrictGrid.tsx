@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Snowflake, Wind } from "lucide-react";
+import { stableCompare } from "@/lib/client";
 import { feelsLike } from "@/lib/coldpulse";
 import type { DayForecast, Region, Snapshot, StationReading } from "@/lib/types";
 
@@ -18,9 +19,9 @@ export function DistrictGrid({ snapshot }: { snapshot: Snapshot }) {
   const stations = useMemo(() => {
     const filtered = snapshot.stations.filter((station) => region === "全部" || station.region === region);
     const sorted = [...filtered];
-    if (sort === "cold") sorted.sort((a, b) => a.temp - b.temp || a.place.localeCompare(b.place, "zh-HK"));
-    if (sort === "warm") sorted.sort((a, b) => b.temp - a.temp || a.place.localeCompare(b.place, "zh-HK"));
-    if (sort === "name") sorted.sort((a, b) => a.district.localeCompare(b.district, "zh-HK") || a.temp - b.temp);
+    if (sort === "cold") sorted.sort((a, b) => a.temp - b.temp || stableCompare(a.place, b.place));
+    if (sort === "warm") sorted.sort((a, b) => b.temp - a.temp || stableCompare(a.place, b.place));
+    if (sort === "name") sorted.sort((a, b) => stableCompare(a.district, b.district) || a.temp - b.temp);
     return sorted;
   }, [snapshot.stations, region, sort]);
 
