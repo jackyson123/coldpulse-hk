@@ -1,6 +1,6 @@
 {
   "name": "coldpulse-hk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "ColdPulse HK — Hong Kong cold-front countdown, 9-day temperature plunge radar, district wind-chill and layering guide, powered by the official Hong Kong Observatory open data API.",
   "license": "MIT",

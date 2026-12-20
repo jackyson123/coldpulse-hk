@@ -108,6 +108,46 @@ test("wind chill calculator reacts to temperature and wind", async ({ page }) =>
   expect(Number(hot.replace(/[^\d.-]/g, ""))).toBeGreaterThan(32);
 });
 
+test("favourite district and elderly outfit mode persist in localStorage", async ({ page }) => {
+  await openApp(page);
+
+  // Star the first station card as 「我嘅地區」.
+  const firstFav = page.locator('[data-testid^="fav-"]').first();
+  const favTestId = await firstFav.getAttribute("data-testid");
+  const place = favTestId!.replace("fav-", "");
+  await firstFav.click();
+  await expect(page.getByTestId("my-district")).toBeVisible();
+  await expect(page.getByTestId("my-district")).toContainText(place);
+  await expect(page.getByTestId("my-district-temp")).toBeVisible();
+  await expect(firstFav).toHaveAttribute("aria-pressed", "true");
+
+  // Switch the outfit guide to elderly mode; the adjustment must be labelled.
+  await page.getByTestId("audience-elderly").click();
+  await expect(page.getByTestId("audience-elderly")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("audience-note")).toContainText("長者模式");
+
+  const stored = await page.evaluate(() => ({
+    favourite: window.localStorage.getItem("coldpulse-hk:favourite-station"),
+    audience: window.localStorage.getItem("coldpulse-hk:audience-mode"),
+  }));
+  expect(stored.favourite).toBe(place);
+  expect(stored.audience).toBe("elderly");
+
+  // Both survive a reload.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await expect(page.getByTestId("hero-temp")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("my-district")).toContainText(place);
+  await expect(page.getByTestId("audience-elderly")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("audience-note")).toContainText("長者模式");
+
+  // Clearing the star removes the pinned card and the stored value.
+  await page.getByTestId("my-district-clear").click();
+  await expect(page.getByTestId("my-district")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => window.localStorage.getItem("coldpulse-hk:favourite-station")),
+  ).toBeNull();
+});
+
 test("refresh button re-reads the API without breaking the page", async ({ page }) => {
   await openApp(page);
   const requests: string[] = [];

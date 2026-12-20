@@ -1,5 +1,8 @@
 export type SeasonMode = "cold" | "mild" | "heat";
 
+/** Who the outfit guide is dressing; elderly/children get warmer thresholds. */
+export type AudienceMode = "adult" | "elderly" | "children";
+
 export type Region = "香港島" | "九龍" | "新界" | "離島";
 
 export interface DayForecast {

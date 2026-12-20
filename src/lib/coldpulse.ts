@@ -1,4 +1,5 @@
 import type {
+  AudienceMode,
   ColdFrontPlan,
   DayForecast,
   Region,
@@ -195,14 +196,71 @@ export interface OutfitAdvice {
   summary: string;
   layers: OutfitLayer[];
   tip: string;
+  /** Who this advice was adjusted for. */
+  audience: AudienceMode;
+  /** Temperature actually used for tiering, after the audience warmth offset. */
+  effectiveFeels: number;
+  /** Plain-language explanation of the adjustment; null for the adult default. */
+  audienceNote: string | null;
 }
 
-export function outfitAdvice(feels: number, windForce: number, raining: boolean): OutfitAdvice {
-  const windy = windForce >= 5;
-  const tier: OutfitTier =
-    feels <= 5 ? "extreme" : feels <= 9 ? "severe" : feels <= 13 ? "cold" : feels <= 17 ? "cool" : feels <= 22 ? "mild" : feels <= 27 ? "warm" : "hot";
+/**
+ * Elderly and children lose / regulate heat less reliably than adults, so in
+ * cool weather their clothing tiers kick in earlier: the guide tiers them as
+ * if it felt `warmthOffsetC` colder (roughly one extra layer). The offset is
+ * deliberately NOT applied above 22°C — downgrading hot-weather advice would
+ * be dangerous; there the modes only strengthen sun/water reminders instead.
+ * This is a general layering heuristic, not medical advice.
+ */
+export const AUDIENCE_MODES: Record<
+  AudienceMode,
+  { label: string; warmthOffsetC: number; tip: string; extrasDetail: string }
+> = {
+  adult: { label: "成人", warmthOffsetC: 0, tip: "", extrasDetail: "" },
+  elderly: {
+    label: "長者",
+    warmthOffsetC: 3,
+    tip: "長者模式：起身同出門前先着暖，留意手腳冰冷、頭暈或胸口唔舒服，唔妥要休息同求醫。",
+    extrasDetail: "長者模式必帶：薄頸巾同帽隨身，晚風同冷氣場所都用得着",
+  },
+  children: {
+    label: "小童",
+    warmthOffsetC: 2,
+    tip: "小童模式：以多一層、易除易着為原則；玩到出汗要即刻抹乾，唔好俾汗濕嘅衫貼住身吹風。",
+    extrasDetail: "小童模式必帶：多帶一件薄外套或頸巾，方便隨時加減",
+  },
+};
 
-  const base: Record<OutfitTier, OutfitAdvice> = {
+/** Temperature used for outfit tiering after the audience warmth offset. */
+export function audienceEffectiveFeels(feels: number, audience: AudienceMode): number {
+  if (audience === "adult" || feels > 22) return feels;
+  return feels - AUDIENCE_MODES[audience].warmthOffsetC;
+}
+
+export function outfitAdvice(
+  feels: number,
+  windForce: number,
+  raining: boolean,
+  audience: AudienceMode = "adult",
+): OutfitAdvice {
+  const windy = windForce >= 5;
+  const effectiveFeels = audienceEffectiveFeels(feels, audience);
+  const tier: OutfitTier =
+    effectiveFeels <= 5
+      ? "extreme"
+      : effectiveFeels <= 9
+        ? "severe"
+        : effectiveFeels <= 13
+          ? "cold"
+          : effectiveFeels <= 17
+            ? "cool"
+            : effectiveFeels <= 22
+              ? "mild"
+              : effectiveFeels <= 27
+                ? "warm"
+                : "hot";
+
+  const base: Record<OutfitTier, Omit<OutfitAdvice, "audience" | "effectiveFeels" | "audienceNote">> = {
     extreme: {
       tier,
       title: "極寒戒備",
@@ -289,7 +347,32 @@ export function outfitAdvice(feels: number, windForce: number, raining: boolean)
     },
   };
 
-  return base[tier];
+  const advice = base[tier];
+  if (audience === "adult") {
+    return { ...advice, audience, effectiveFeels, audienceNote: null };
+  }
+
+  const mode = AUDIENCE_MODES[audience];
+  // Accessories stop being optional for elderly/children in every tier:
+  // scarf/hat when cool, sun hat / water when warm.
+  const layers = advice.layers.map((layer) => {
+    if (layer.key !== "extras" || layer.on) return layer;
+    const coolTier = tier === "mild" || tier === "cool" || tier === "cold";
+    return { ...layer, on: true, detail: coolTier ? mode.extrasDetail : layer.detail };
+  });
+  const audienceNote =
+    feels > 22
+      ? `${mode.label}模式：天氣偏暖，唔下調保暖門檻，改為加強防曬同補水提示。`
+      : `${mode.label}模式：保暖門檻下調 ${mode.warmthOffsetC}°C，以等效體感 ${effectiveFeels}°C 分級（實際預計最低 ${feels}°C），即係大約多一層。`;
+
+  return {
+    ...advice,
+    layers,
+    tip: `${advice.tip} ${mode.tip}`,
+    audience,
+    effectiveFeels,
+    audienceNote,
+  };
 }
 
 /* ------------------------------------------------------------------ */
